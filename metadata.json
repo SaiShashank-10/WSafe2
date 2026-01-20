@@ -1,0 +1,9 @@
+{
+  "name": "Copy of Aura Safe",
+  "description": "A modern, intelligent personal safety application focused on prevention, rapid response, and trusted connections. Features AI-powered safety insights and reliable emergency protocols.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

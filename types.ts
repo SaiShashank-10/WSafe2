@@ -15,6 +15,15 @@ export interface User {
   avatar?: string;
 }
 
+export interface Message {
+  id: string;
+  senderId: string;
+  text: string;
+  timestamp: string;
+  isRead: boolean;
+  type: 'text' | 'image' | 'audio';
+}
+
 export interface MonitoredUser {
   id: string;
   name: string;
@@ -26,6 +35,8 @@ export interface MonitoredUser {
   sirenActive: boolean;
   isMoving: boolean;
   address: string;
+  phone?: string;
+  speed?: number;
 }
 
 export interface LocationData {
@@ -58,9 +69,9 @@ export interface NearbyAlert {
 }
 
 export interface ActivityLog {
-    time: string;
-    message: string;
-    source: string;
+  time: string;
+  message: string;
+  source: string;
 }
 
 export interface SafetyInsight {

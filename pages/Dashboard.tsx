@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Shield, Moon, Sun, MapPin, Mic, Activity, Smartphone, Settings as SettingsIcon, Check, Battery, Zap, Volume2, Timer, X, Bell, Eye, EyeOff, AlertTriangle, Flame, Stethoscope, Users, Car, Home, RefreshCw, Radio, Lightbulb, TrendingUp, TrendingDown, Minus, Flashlight, Megaphone, Navigation, Search, ArrowRight, Info, HeartPulse, Footprints, Phone, Share2, Bus, AlertOctagon, CloudRain, Cloud, Wind, Thermometer, Briefcase, Dumbbell, Loader2, ChevronRight, Clock, Map as MapIcon, Siren } from 'lucide-react';
+import { Shield, Moon, Sun, MapPin, Mic, Activity, Smartphone, Settings as SettingsIcon, Check, Battery, Zap, Volume2, Timer, X, Bell, Eye, EyeOff, AlertTriangle, Flame, Stethoscope, Users, Car, Home, RefreshCw, Radio, Lightbulb, TrendingUp, TrendingDown, Minus, Flashlight, Megaphone, Navigation, Search, ArrowRight, Info, HeartPulse, Footprints, Phone, Share2, Bus, AlertOctagon, CloudRain, Cloud, Wind, Thermometer, Briefcase, Dumbbell, Loader2, ChevronRight, Clock, Map as MapIcon, Siren, MessageCircle } from 'lucide-react';
 import { SafetyChart } from '../components/SafetyChart';
+import { ChatInterface } from '../components/ChatInterface';
 import { SafetyInsight, AppMode, AppSettings, BatteryState, CheckInTimer, NearbyAlert, Contact } from '../types';
 import { analyzeAreaSafety, fetchRealTimeAlerts, analyzeRouteSafety, RouteAnalysis } from '../services/geminiService';
 
@@ -59,6 +60,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const debounceRef = useRef<any>(null);
+
+    // Chat State
+    const [selectedChatContact, setSelectedChatContact] = useState<Contact | null>(null);
 
     // Audio Refs
     const audioCtxRef = useRef<AudioContext | null>(null);
@@ -492,17 +496,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <span className="text-[10px] font-bold text-gray-400">Add</span>
                     </button>
 
-                    {contacts.map(g => (
-                        <div key={g.id} className="flex-shrink-0 w-16 flex flex-col items-center space-y-1 relative">
+                    {contacts.filter(c => c.isGuardian).map(g => (
+                        <div
+                            key={g.id}
+                            onClick={() => setSelectedChatContact(g)}
+                            className="flex-shrink-0 w-16 flex flex-col items-center space-y-1 relative cursor-pointer active:scale-95 transition-transform"
+                        >
                             <div className="relative">
                                 <div className="w-12 h-12 rounded-full bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-brand-700 dark:text-brand-300 font-bold text-lg border-2 border-white dark:border-dark-900 shadow-md">
                                     {g.name.charAt(0)}
                                 </div>
-                                <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-dark-900 flex items-center justify-center ${g.status === 'Safe' ? 'bg-green-500' :
-                                    g.status === 'Moving' ? 'bg-blue-500' : 'bg-gray-400'
-                                    }`}>
-                                    {(g.status === 'Safe' || !g.status) && <Home size={8} className="text-white" />}
-                                    {g.status === 'Moving' && <Car size={8} className="text-white" />}
+                                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-dark-900 flex items-center justify-center bg-green-500">
+                                    <MessageCircle size={8} className="text-white fill-current" />
                                 </div>
                             </div>
                             <span className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate w-full text-center">{g.name.split(' ')[0]}</span>
@@ -777,6 +782,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             ))}
                         </div>
                     </div>
+                </div>
+            )}
+
+            {/* Chat Interface Layer */}
+            {selectedChatContact && (
+                <div className="fixed inset-0 z-[100] md:relative md:h-[600px] md:rounded-3xl overflow-hidden">
+                    <ChatInterface
+                        currentUser={{
+                            id: selectedChatContact.id,
+                            name: selectedChatContact.name,
+                            avatar: selectedChatContact.avatarUrl
+                        }}
+                        myId="u1"
+                        onClose={() => setSelectedChatContact(null)}
+                    />
                 </div>
             )}
 
